@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fraction Slice Lab: Piece of the Pie</title>
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#fff; --muted:#64748b;
+      --color-a: rgba(46,204,113,0.85); /* green */
+      --color-b: rgba(241,196,15,0.85); /* orange */
+      --color-over: rgba(156,89,50,0.9); /* brown-ish */
+      --accent:#0f172a;
+      --pie-size:520px;
+      --focus:#06b6d4;
+    }
+    *{box-sizing:border-box}
+    body{font-family:system-ui,sans-serif; margin:16px; background:var(--bg); color:var(--accent)}
+    .wrap{max-width:1200px; margin:0 auto; display:grid; grid-template-columns:440px 1fr; gap:28px; align-items:start}
+    .card{background:var(--card); padding:18px 16px 16px 16px; border-radius:13px; box-shadow:0 6px 24px rgba(15,23,42,0.07)}
+    h1{font-size:26px;margin:0 0 6px;font-weight:700;}
+    h2{font-size:20px;margin:18px 0 8px 0;}
+    .subtitle{color:var(--muted);font-size:16px;margin-bottom:13px;}
+    label{display:block;font-size:15px;color:var(--muted); margin-top:10px;font-weight:500;}
+    select,input{width:100%; padding:9px 10px; margin-top:7px; border-radius:8px;border:1px solid #e6e9ef; font-size:16px;}
+    button{margin-top:10px;padding:8px 14px;border-radius:8px;border:0;background:#0ea5a4;color:white;cursor:pointer;font-size:15px;}
+    button:active, button:focus{outline:2px solid var(--focus);}
+    .svg-wrap{display:flex;gap:12px;align-items:center;flex-direction:column}
+    svg{width:var(--pie-size);height:var(--pie-size);}
+    .legend{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}
+    .swatch{width:19px;height:19px;border-radius:4px;box-shadow:0 1px 4px #0001}
+    .stats{margin-top:14px;color:var(--muted);font-size:15px;}
+    .controls-row{display:flex;gap:9px;margin-top:7px;}
+    .fraction-stack{display:inline-block;vertical-align:middle;}
+    .fraction-stack .num{display:block;text-align:center;font-size:19px;}
+    .fraction-stack .bar{border-top:2px solid #334155;width:32px;margin:0 auto;}
+    .fraction-stack .den{display:block;text-align:center;font-size:19px;}
+    .equation{font-size:19px;margin-top:13px;font-weight:500;text-align:center;}
+    .hint,.vocab,.challenge{margin:11px 0 5px 0; font-size:15px; color:var(--muted);}
+    .vocab{background:#f1f5f9;padding:7px 10px;border-radius:6px;}
+    .fraction-words{font-size:17px;color:#0d9488;font-weight:600;}
+    .audio-btn{background:#fde68a;color:#92400e;border:none;padding:5px 12px;border-radius:7px;font-size:15px;margin-left:6px;}
+    .audio-btn:active,.audio-btn:focus{outline:2px solid #92400e;}
+    .hide-hint{float:right;font-size:13px;cursor:pointer;color:#0ea5a4;background:none;border:none;}
+    .challenge-box{border:2px dashed #fbbf24;padding:11px 12px;margin:10px 0 0 0;border-radius:8px;}
+    .section{margin-bottom:20px;}
+    .notes-section{margin:22px 0;}
+    .reason-section{margin:18px 0 0 0; padding:14px 14px 12px 14px; border-radius:10px; background: #e0f2fe;}
+    .reason-section h3{margin:0 0 5px 0;}
+    .topic-title{font-size:22px;font-weight:700;margin-bottom:8px;color:#312e81;}
+    .focus-area{font-size:17px;color:#0ea5a4;margin-bottom:10px;}
+    .role-select-modal {
+      position: fixed; z-index: 9999; left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(16,24,39,0.85);
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeIn 0.4s;
+    }
+    .role-select-content {
+      background: #fff; padding: 40px 36px 26px 36px; border-radius: 18px; box-shadow: 0 8px 32px #0005;
+      text-align: center; max-width: 360px; width: 95%;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .role-btn {
+      font-size: 20px; margin: 24px 0 0 0; padding: 14px 40px; border-radius: 10px; border: none; background: #38bdf8; color: #fff; font-weight: 600; cursor: pointer; transition: background 0.15s;
+      box-shadow: 0 2px 10px #0ea5a430;
+    }
+    .role-btn.secondary { background: #a78bfa; margin-left: 0; }
+    .role-btn:focus, .role-btn:hover { background: #0ea5a4; outline: 2px solid #0ea5a4;}
+    .role-btn.secondary:focus, .role-btn.secondary:hover { background: #7c3aed;}
+    .role-toggle-bar {
+      width: 100%; display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-bottom: 10px;
+    }
+    .role-toggle-bar label {font-size:15px; color:#0ea5a4; font-weight:600; margin:0 10px 0 0;}
+    .role-toggle-bar select {font-size:15px; padding:3px 7px;}
+    @media (max-width:1100px){
+      .wrap{grid-template-columns:1fr;}
+      .svg-wrap svg{width:100%;height:340px;}
+      :root{--pie-size:340px;}
+    }
+    @media (max-width:600px){
+      .card{padding:14px 5px;}
+      .svg-wrap svg{height:220px;}
+      :root{--pie-size:220px;}
+      .legend{gap:7px;}
+      .notes-section, .reason-section{font-size:15px;}
+      .role-select-content{padding:22px 7vw;}
+      .role-btn{padding:13px 0;width:100%;}
+    }
+    select:focus, button:focus {outline:2px solid var(--focus);}
+    .legend .swatch:hover{outline:2px solid #0ea5a4;}
+    .high-contrast body{background:#111;color:#fff;}
+    .high-contrast .card{background:#1e293b;color:#fff;}
+    .high-contrast label,.high-contrast .subtitle,.high-contrast .legend,.high-contrast .stats,.high-contrast .hint,.high-contrast .vocab{color:#fff;}
+    @keyframes fadeIn {from{opacity:0} to{opacity:1}}
+  </style>
+</head>
+<body>
+  <!-- Role Selection Modal -->
+  <div class="role-select-modal" id="roleModal" style="display:flex;">
+    <div class="role-select-content">
+      <h2>Are you a Primary or Secondary Student?</h2>
+      <button class="role-btn" id="pickPrimary">Primary</button>
+      <button class="role-btn secondary" id="pickSecondary">Secondary</button>
+      <div style="margin-top:24px; font-size:15px;color:#64748b;">
+        <b>Primary</b>: Elementary/Grade school<br>
+        <b>Secondary</b>: Middle/High school
+      </div>
+    </div>
+  </div>
+  <div class="role-toggle-bar" style="display:none;" id="roleToggleBar">
+    <label for="roleSelect">You are viewing as:</label>
+    <select id="roleSelect">
+      <option value="primary">Primary Student</option>
+      <option value="secondary">Secondary Student</option>
+    </select>
+  </div>
+  <div class="wrap">
+    <div class="card" aria-labelledby="main-title">
+      <h1 id="main-title">Fraction Slice Lab<span style="color:var(--color-b)">: Piece of the Pie</span></h1>
+      <div class="subtitle" id="subtitle">
+        Welcome! Explore what happens when you multiply two fractions. <br>
+        <span class="hint" id="primary-hint">Pick a numerator and denominator for each fraction. The shaded overlap is the answer!</span>
+        <span style="display:none" id="secondary-hint" class="hint">Try to predict the product before clicking “Random”!</span>
+      </div>
+      <button type="button" class="hide-hint" id="toggleHintsBtn">Hide hints</button>
+
+      <!-- Topic and Focus Area for Secondary Students -->
+      <div id="secondaryTopic" style="display:none;margin-bottom:11px;">
+        <div class="topic-title">The Rational Number System</div>
+        <div class="focus-area">Focus Area: The Multiplication of Fractions (Denominator set to 12)</div>
+      </div>
+
+      <div class="reason-section" id="reasonPrimary">
+        <h3>Why Multiply Fractions?</h3>
+        <ul>
+          <li>Multiplying fractions means finding a part <b>of</b> a part, or "How much is one fraction <b>of</b> another?"</li>
+          <li>For example: If you eat <b>1/2</b> of a pizza, and then eat <b>2/3</b> of what’s left, you eat <b>1/2 × 2/3 = 1/3</b> of the whole pizza.</li>
+          <li>This is useful for measurements, sharing, and understanding how things are divided again and again.</li>
+        </ul>
+        <div style="margin-top:6px;">
+          <b>What does it mean to multiply fractions?</b>
+          <ul style="margin:7px 0 0 0">
+            <li>Multiplying fractions answers the question: "How much is <b>one fraction of another?</b>"</li>
+            <li>For example, if you have <b>1/2</b> of a cake and want <b>1/4</b> of that piece, you get <b>1/2 × 1/4 = 1/8</b> of the whole cake.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reason-section" id="reasonSecondary" style="display:none;background:#e0e7ff;">
+        <h3>Why Multiply Fractions?</h3>
+        <ul>
+          <li>Multiplying fractions means finding the overlap or intersection—how much is in both parts (like probability or area).</li>
+          <li>Example: Probability of A is <b>1/2</b> and of B is <b>1/3</b>, both happening is <b>1/2 × 1/3 = 1/6</b>.</li>
+          <li>This is useful in algebra, measurements, and whenever you need to scale a part by another part.</li>
+        </ul>
+        <div style="margin-top:6px;">
+          <b>What does it mean to multiply fractions?</b>
+          <ul style="margin:7px 0 0 0">
+            <li>It models, "What is <b>c/d</b> of <b>a/b</b>?" or, in set theory, the intersection (AND) of two parts.</li>
+            <li>Multiplying fractions always gives a rational number. Every terminating or repeating decimal is rational.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vocab"><strong>Numerator</strong> = top number (how many parts); <strong>Denominator</strong> = bottom number (total parts). <strong>Product</strong> = answer when you multiply. <strong>Overlap</strong> = where both colors mix.</div>
+
+      <form id="controls" autocomplete="off">
+        <label for="aNum">Fraction A — numerator</label>
+        <select id="aNum" aria-label="Fraction A numerator"></select>
+        <label for="bDen">Fraction A — denominator</label>
+        <select id="bDen" aria-label="Fraction A denominator"></select>
+
+        <label for="cNum">Fraction B — numerator</label>
+        <select id="cNum" aria-label="Fraction B numerator"></select>
+        <label for="dDen">Fraction B — denominator</label>
+        <select id="dDen" aria-label="Fraction B denominator"></select>
+
+        <div class="controls-row">
+          <button type="button" id="randomBtn" aria-label="Random fractions">Random</button>
+          <button type="button" id="resetBtn" aria-label="Reset fractions">Reset</button>
+          <button type="button" id="audioBtn" class="audio-btn" title="Hear this multiplication" aria-label="Audio guidance">🔊</button>
+        </div>
+      </form>
+
+      <div class="fraction-words" id="fractionWords"></div>
+
+      <div class="legend" role="list" aria-label="Pie chart color legend">
+        <div style="display:flex;gap:6px;align-items:center"><span class="swatch" style="background:var(--color-a)" aria-label="A shaded"></span> A shaded</div>
+        <div style="display:flex;gap:6px;align-items:center"><span class="swatch" style="background:var(--color-b)" aria-label="B shaded"></span> B shaded</div>
+        <div style="display:flex;gap:6px;align-items:center"><span class="swatch" style="background:var(--color-over)" aria-label="Overlap"></span> Overlap (product)</div>
+      </div>
+
+      <div class="stats" id="stats" aria-live="polite"></div>
+      <div class="equation" id="equation" aria-live="polite"></div>
+
+      <div style="margin-top:10px;">
+        <label><input type="checkbox" id="challengeMode"/> Challenge mode (for secondary students)</label>
+        <label style="margin-left:12px;"><input type="checkbox" id="contrastMode"/> High contrast</label>
+      </div>
+
+      <div class="notes-section" id="notesPrimary">
+        <h2>Primary Students</h2>
+        <ul>
+          <li>A <b>fraction</b> is a way to show part of something. For example, <b>1/2</b> means "one out of two parts".</li>
+          <li>The <b>numerator</b> (top) shows how many parts you have. The <b>denominator</b> (bottom) shows how many equal pieces make a whole.</li>
+          <li>When you multiply fractions, you find a part of a part. The answer is always smaller than what you started with.</li>
+          <li>Every time you shade the pie, you can see how much is covered by both fractions.</li>
+        </ul>
+      </div>
+      <div class="notes-section" id="notesSecondary" style="display:none;">
+        <h2>The Rational Number System</h2>
+        <div class="focus-area">Focus Area: The Multiplication of Fractions (Denominator = 12)</div>
+        <ul>
+          <li><b>Fractions</b> and <b>rational numbers</b> represent numbers as a ratio of two integers.</li>
+          <li>Multiplying fractions finds the area of overlap — the product is the fraction of the whole that is in both groups.</li>
+          <li>Any number that can be written as <b>a/b</b> (with whole numbers and <b>b ≠ 0</b>) is a rational number.</li>
+          <li>Multiplying is useful in probability, algebra, measurements, and whenever you need to scale a part by another part.</li>
+        </ul>
+        <div class="reason-section" style="background:#e0e7ff;">
+          <b>About the Rational Number System:</b>
+          <ul style="margin:7px 0 0 0">
+            <li>Rational numbers are all numbers that can be expressed as the ratio <b>a/b</b> (with integers a, b and <b>b ≠ 0</b>).</li>
+            <li>This includes positive and negative fractions, whole numbers (like 5 = 5/1), and zero (0 = 0/1).</li>
+            <li>Every terminating or repeating decimal is rational.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="challenge-box" id="challengeBox" style="display:none;">
+        <div class="challenge" id="challengeText"></div>
+        <button type="button" id="newChallengeBtn" style="background:#fbbf24;color:#78350f;margin-top:5px;">New Challenge</button>
+        <button type="button" id="showChallengeBtn" style="margin-left:8px;">Show Answer</button>
+      </div>
+    </div>
+
+    <div class="card svg-wrap">
+      <svg id="pieSVG" viewBox="-250 -250 500 500" role="img" aria-label="Fraction overlap pie chart">
+        <defs>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.09"/></filter>
+        </defs>
+        <circle cx="0" cy="0" r="200" fill="#fff" stroke="#111827" stroke-width="2"/>
+        <g id="slices"></g>
+        <circle cx="0" cy="0" r="200" fill="none" stroke="#0f172a" stroke-opacity="0.06" stroke-width="2"/>
+        <text id="productLabel" x="0" y="0" text-anchor="middle" dy="7" font-size="31" font-weight="700"></text>
+      </svg>
+      <div style="width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px">
+        <div style="font-size:13px;line-height:1.4;color:var(--muted);max-width:75%">Tip: Try denominators up to 12. The circle is divided into <span id="tinyCount"></span> tiny slices for full overlap visualization.</div>
+        <div>
+          <button id="downloadBtn" aria-label="Download SVG">Download SVG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // ---------- Student Role Selection Logic ----------
+    let currentRole = null; // "primary" or "secondary"
+    const roleModal = document.getElementById("roleModal");
+    const roleToggleBar = document.getElementById("roleToggleBar");
+    const roleSelect = document.getElementById("roleSelect");
+    const pickPrimary = document.getElementById("pickPrimary");
+    const pickSecondary = document.getElementById("pickSecondary");
+    // Sections for toggling
+    const reasonPrimary = document.getElementById("reasonPrimary");
+    const reasonSecondary = document.getElementById("reasonSecondary");
+    const notesPrimary = document.getElementById("notesPrimary");
+    const notesSecondary = document.getElementById("notesSecondary");
+    const challengeMode = document.getElementById('challengeMode');
+    const secondaryTopic = document.getElementById('secondaryTopic');
+
+    function setRole(role, initial) {
+      currentRole = role;
+      // Hide modal and show toggle bar
+      roleModal.style.display = "none";
+      roleToggleBar.style.display = "";
+      // Set dropdown
+      roleSelect.value = role;
+      // Show/hide sections
+      if(role === "primary") {
+        reasonPrimary.style.display = "";
+        reasonSecondary.style.display = "none";
+        notesPrimary.style.display = "";
+        notesSecondary.style.display = "none";
+        secondaryTopic.style.display = "none";
+        document.getElementById("primary-hint").style.display = "";
+        document.getElementById("secondary-hint").style.display = "none";
+        challengeMode.checked = false;
+        challengeMode.disabled = true;
+        document.getElementById("challengeMode").parentElement.style.opacity = 0.4;
+      } else {
+        reasonPrimary.style.display = "none";
+        reasonSecondary.style.display = "";
+        notesPrimary.style.display = "none";
+        notesSecondary.style.display = "";
+        secondaryTopic.style.display = "";
+        document.getElementById("primary-hint").style.display = "none";
+        document.getElementById("secondary-hint").style.display = "";
+        challengeMode.checked = true;
+        challengeMode.disabled = false;
+        document.getElementById("challengeMode").parentElement.style.opacity = 1;
+        // --- Set denominators and numerators for focus area ---
+        bDen.value = 12;
+        dDen.value = 12;
+        updateNumeratorsFor(bDen,aNum);
+        updateNumeratorsFor(dDen,cNum);
+        aNum.value = 1;
+        cNum.value = 1;
+      }
+      if(!initial) window.scrollTo({top:0, behavior:"smooth"});
+      draw();
+    }
+    pickPrimary.onclick = () => setRole("primary");
+    pickSecondary.onclick = () => setRole("secondary");
+    roleSelect.onchange = () => setRole(roleSelect.value);
+
+    // On load, show modal
+    window.addEventListener('DOMContentLoaded',()=>{
+      roleModal.style.display = "flex";
+      roleToggleBar.style.display = "none";
+      // Default to primary
+      setRole("primary", /*initial=*/true);
+    });
+
+    // ---------- helper UI setup ----------
+    const aNum = document.getElementById('aNum');
+    const bDen = document.getElementById('bDen');
+    const cNum = document.getElementById('cNum');
+    const dDen = document.getElementById('dDen');
+    const stats = document.getElementById('stats');
+    const slicesGroup = document.getElementById('slices');
+    const productLabel = document.getElementById('productLabel');
+    const equation = document.getElementById('equation');
+    const tinyCount = document.getElementById('tinyCount');
+    const fractionWords = document.getElementById('fractionWords');
+    const audioBtn = document.getElementById('audioBtn');
+    const challengeBox = document.getElementById('challengeBox');
+    const challengeText = document.getElementById('challengeText');
+    const newChallengeBtn = document.getElementById('newChallengeBtn');
+    const showChallengeBtn = document.getElementById('showChallengeBtn');
+    const contrastMode = document.getElementById('contrastMode');
+    const primaryHint = document.getElementById('primary-hint');
+    const secondaryHint = document.getElementById('secondary-hint');
+    const toggleHintsBtn = document.getElementById('toggleHintsBtn');
+    let hintsShown = true;
+
+    function fillSelect(selectEl, start, end, labelFunc){
+      selectEl.innerHTML='';
+      for(let i=start;i<=end;i++){
+        const opt=document.createElement('option'); opt.value=i; opt.textContent=labelFunc?labelFunc(i):i; selectEl.appendChild(opt);
+      }
+    }
+
+    // denominators range 2..12 for both levels
+    fillSelect(bDen,2,12);
+    fillSelect(dDen,2,12);
+
+    function updateNumeratorsFor(denSelect, numSelect){
+      const den = parseInt(denSelect.value,10);
+      numSelect.innerHTML='';
+      for(let n=1;n<den;n++){ const o=document.createElement('option'); o.value=n; o.textContent=n; numSelect.appendChild(o); }
+    }
+
+    // initial population
+    bDen.value=2; dDen.value=3; updateNumeratorsFor(bDen,aNum); updateNumeratorsFor(dDen,cNum);
+    aNum.value=1; cNum.value=2;
+
+    bDen.addEventListener('change',()=>{ updateNumeratorsFor(bDen,aNum); draw(); });
+    dDen.addEventListener('change',()=>{ updateNumeratorsFor(dDen,cNum); draw(); });
+    aNum.addEventListener('change',draw); cNum.addEventListener('change',draw);
+
+    document.getElementById('randomBtn').addEventListener('click',()=>{
+      const b = Math.floor(Math.random()*11)+2;
+      const d = Math.floor(Math.random()*11)+2;
+      if(currentRole==="secondary") {
+        bDen.value=12; dDen.value=12;
+        updateNumeratorsFor(bDen,aNum); updateNumeratorsFor(dDen,cNum);
+        aNum.value=Math.floor(Math.random()*11)+1; cNum.value=Math.floor(Math.random()*11)+1;
+      } else {
+        bDen.value=b; dDen.value=d; updateNumeratorsFor(bDen,aNum); updateNumeratorsFor(dDen,cNum);
+        aNum.value=Math.floor(Math.random()*(b-1))+1; cNum.value=Math.floor(Math.random()*(d-1))+1;
+      }
+      draw();
+    });
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      if(currentRole==="secondary") {
+        bDen.value=12; dDen.value=12;
+        updateNumeratorsFor(bDen,aNum); updateNumeratorsFor(dDen,cNum);
+        aNum.value=1; cNum.value=1;
+      } else {
+        bDen.value=2; dDen.value=3; updateNumeratorsFor(bDen,aNum); updateNumeratorsFor(dDen,cNum); aNum.value=1; cNum.value=2;
+      }
+      draw();
+    });
+
+    // download
+    document.getElementById('downloadBtn').addEventListener('click',()=>{
+      const svg = document.getElementById('pieSVG');
+      const serializer = new XMLSerializer();
+      const source = serializer.serializeToString(svg);
+      const blob = new Blob([source],{type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='fraction-slice-lab.svg'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // ----------- Fraction rendering ----------
+    function renderFraction(num, den) {
+      return `<span class="fraction-stack" aria-label="${num} over ${den}">
+        <span class="num">${num}</span>
+        <span class="bar"></span>
+        <span class="den">${den}</span>
+      </span>`;
+    }
+
+    function renderEquation(a, b, c, d, pNum, pDen, sNum, sDen) {
+      return `
+        ${renderFraction(a,b)} × ${renderFraction(c,d)} = ${renderFraction(pNum,pDen)}
+        ${sNum!==pNum||sDen!==pDen ? `&nbsp;=&nbsp;${renderFraction(sNum,sDen)}` : ''}
+      `;
+    }
+
+    // ---------- drawing logic ----------
+    function gcd(x,y){ return y?gcd(y,x%y):x; }
+    function simplify(num,den){ const g=gcd(num,den); return [num/g, den/g]; }
+
+    function draw(){
+      const a = parseInt(aNum.value,10);
+      const b = parseInt(bDen.value,10);
+      const c = parseInt(cNum.value,10);
+      const d = parseInt(dDen.value,10);
+      const total = b*d;
+      slicesGroup.innerHTML='';
+
+      const cx=0, cy=0, r=200;
+      let overlapCount=0, firstCount=0, secondCount=0;
+
+      for(let k=0;k<total;k++){
+        // angle measured from -90deg so wedge starts at top
+        const start = (k/total)*2*Math.PI - Math.PI/2;
+        const end = ((k+1)/total)*2*Math.PI - Math.PI/2;
+        const x1 = cx + r*Math.cos(start), y1 = cy + r*Math.sin(start);
+        const x2 = cx + r*Math.cos(end), y2 = cy + r*Math.sin(end);
+        const largeArc = ((end-start) > Math.PI) ? 1 : 0;
+        const pathD = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+
+        const p = k % b; // p in [0 .. b-1]
+        const q = Math.floor(k / b); // q in [0 .. d-1]
+        const firstShade = p < a;
+        const secondShade = q < c;
+        if(firstShade) firstCount++;
+        if(secondShade) secondCount++;
+        if(firstShade && secondShade) overlapCount++;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d',pathD);
+        path.setAttribute('stroke','#111827'); path.setAttribute('stroke-width','0.32'); path.setAttribute('filter','');
+        if(firstShade && secondShade){ path.setAttribute('fill','var(--color-over)'); }
+        else if(firstShade){ path.setAttribute('fill','var(--color-a'); }
+        else if(secondShade){ path.setAttribute('fill','var(--color-b)'); }
+        else{ path.setAttribute('fill','#fff'); }
+        // Tooltip for accessibility
+        path.setAttribute('tabindex','0');
+        let desc = '';
+        if(firstShade && secondShade) desc='Overlap slice';
+        else if(firstShade) desc='Fraction A slice';
+        else if(secondShade) desc='Fraction B slice';
+        else desc='Unshaded slice';
+        path.setAttribute('aria-label', desc);
+        slicesGroup.appendChild(path);
+      }
+
+      // display stats and product
+      const rawNum = a*c; const rawDen = b*d;
+      const [sNum,sDen] = simplify(rawNum,rawDen);
+      productLabel.textContent = `${sNum}/${sDen}`;
+      tinyCount.textContent = total;
+      stats.innerHTML =
+        `A = <span aria-label="A fraction">${renderFraction(a,b)}</span> covers ${firstCount} of ${total} slices<br>
+         B = <span aria-label="B fraction">${renderFraction(c,d)}</span> covers ${secondCount} of ${total}<br>
+         Overlap = ${overlapCount} of ${total} slices.<br>
+         Product = <strong>${rawNum}/${rawDen}</strong> = <strong>${sNum}/${sDen}</strong>`;
+      equation.innerHTML = renderEquation(a,b,c,d,rawNum,rawDen,sNum,sDen);
+      fractionWords.innerHTML = `${fractionName(a, b)} &times; ${fractionName(c, d)} = ${fractionName(sNum, sDen)}`;
+    }
+
+    // Fraction to words for primary students
+    function fractionName(num, den) {
+      const namesNum = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+      const namesDen = {
+        2:"half",3:"third",4:"fourth",5:"fifth",6:"sixth",7:"seventh",8:"eighth",9:"ninth",10:"tenth",11:"eleventh",12:"twelfth"
+      };
+      if(num===1 && den in namesDen) return "one " + namesDen[den];
+      if(num>1 && den in namesDen) return namesNum[num]+" "+namesDen[den]+"s";
+      return `${num}/${den}`;
+    }
+
+    // Audio guidance
+    audioBtn.addEventListener('click',()=>{
+      const a = parseInt(aNum.value,10), b = parseInt(bDen.value,10);
+      const c = parseInt(cNum.value,10), d = parseInt(dDen.value,10);
+      const [sNum,sDen] = simplify(a*c, b*d);
+      let text = `Multiplying ${fractionName(a,b)} times ${fractionName(c,d)} gives ${fractionName(sNum,sDen)}.`;
+      if ('speechSynthesis' in window) {
+        let utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } else {
+        alert("Sorry, your browser does not support audio guidance.");
+      }
+    });
+
+    // Hide/Show hints
+    toggleHintsBtn.onclick = () => {
+      hintsShown = !hintsShown;
+      primaryHint.style.display = hintsShown ? "" : "none";
+      secondaryHint.style.display = hintsShown ? "" : "none";
+      toggleHintsBtn.textContent = hintsShown ? "Hide hints" : "Show hints";
+    };
+
+    // Challenge mode for secondary students
+    challengeMode.addEventListener('change',()=>{
+      if(challengeMode.checked){
+        challengeBox.style.display="";
+        newChallenge();
+        primaryHint.style.display="none";
+        secondaryHint.style.display="";
+      } else{
+        challengeBox.style.display="none";
+        primaryHint.style.display="";
+        secondaryHint.style.display="none";
+      }
+    });
+    newChallengeBtn.onclick = newChallenge;
+    showChallengeBtn.onclick = ()=>{
+      if(currentChallenge){
+        bDen.value = currentChallenge.b; dDen.value = currentChallenge.d;
+        updateNumeratorsFor(bDen,aNum); updateNumeratorsFor(dDen,cNum);
+        aNum.value = currentChallenge.a; cNum.value = currentChallenge.c;
+        draw();
+      }
+    };
+
+    let currentChallenge = null;
+    function newChallenge(){
+      // Pick random fractions, show the product, hide the fractions.
+      let b = 12, d = 12;
+      let a = Math.floor(Math.random()*11)+1;
+      let c = Math.floor(Math.random()*11)+1;
+      let [sNum,sDen] = simplify(a*c, b*d);
+      challengeText.textContent = `Can you make a product of ${fractionName(sNum,sDen)}? Find two fractions whose product is ${fractionName(sNum,sDen)}.`;
+      currentChallenge = {a,b,c,d};
+    }
+
+    // High-contrast mode for accessibility
+    contrastMode.addEventListener('change',()=>{
+      if(contrastMode.checked){
+        document.documentElement.classList.add('high-contrast');
+      } else{
+        document.documentElement.classList.remove('high-contrast');
+      }
+    });
+
+    // Initial draw
+    draw();
+  </script>
+</body>
+</html>
